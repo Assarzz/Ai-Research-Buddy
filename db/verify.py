@@ -29,7 +29,7 @@ def verifyAccount(name,  password):
         stored_hash.encode("utf-8")
     )
     
-    account_dict["user_ID"] = user_ID
+    account_dict["user_ID"] = user_ID[0]
 
     return account_dict
 

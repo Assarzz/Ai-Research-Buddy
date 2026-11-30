@@ -1,7 +1,7 @@
 import sqlite3
 import uuid
 import bcrypt
-import validate
+import db.validate as validate
 
 def init_database():
     # Creates a connection to the db, will create a db if it does not already exist
