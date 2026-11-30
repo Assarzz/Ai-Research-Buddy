@@ -18,7 +18,7 @@ app.config.update(
 )
 
 
-# refres session cookie on all requests
+# refresh session cookie on all requests
 @app.before_request
 def refresh_session():
     session.modified = True
@@ -81,12 +81,20 @@ def api_signup():
     # Account details for creating account
     username = data.get("username", "")
     password = data.get("password", "")
+    email = data.get("email", "")
 
-    print(username, password)
-    print("Testing Testing")
+    password_errors = db.validate.validate_password(password)
+    email_error = db.validate.validate_email(email)
+
+    if email_error or password_errors:
+        return jsonify({
+            "success": False,
+            "email_error": email_error,
+            "password_errors": password_errors
+        }), 400
 
     session['user'] = username
-    db.db.add_user(username, username, password)
+    db.db.add_user(username, email, password)
 
     account = db.verify.verifyAccount(username, password)
     if account["account_validity"]:
