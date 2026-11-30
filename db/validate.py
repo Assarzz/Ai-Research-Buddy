@@ -1,20 +1,24 @@
 import re
 
 def validate_password(password):
+    errors = []
+
     if len(password) < 8:
-        return False
+        errors.append("Password must be at least 8 characters long")
 
     if not re.search(r"[A-Z]", password):
-        return False
+        errors.append("Password must contain at least one upp case letter")
 
     if not re.search(r"[a-z]", password):
-        return False
+        errors.append("Password must contain at least one lower case letter")
 
     if not re.search(r"[!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>/?]", password):
-        return False
+        errors.append("Password must contain at least one special character")
 
-    return True
+    return errors
 
 def validate_email(email):
-    pattern = r"^[^@]+@[^@]+\.[^@]+$"
-    return bool(re.match(pattern, email))
+    if not re.match(r"^[^@]+@[^@]+\.[^@]+$", email):
+        return "Please enter a valid email address"
+
+    return None
