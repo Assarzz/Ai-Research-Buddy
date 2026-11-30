@@ -12,27 +12,35 @@ export type Criterion = {
 export type PdfFile = {
 	id: number;
 	file: File;
+	criteria: Criterion[];
 };
 
-let nextFileId = 0;
-
-export function newCriterion(text: string, id: number, explanation: string = "...", verdict: string = "..."): Criterion {
+export function newCriterion(
+	text: string,
+	id: number,
+	explanation?: string | null,
+	verdict?: string | null,
+): Criterion {
+	const hasFeedback = explanation != null && explanation !== "...";
 	return {
 		id,
 		text,
-		status: explanation == "..." ? "unloaded": "loaded",
-		verdict,
-		explanation,
-		last_updated: explanation == "..." ? undefined: text,
+		status: hasFeedback ? "loaded" : "unloaded",
+		verdict: verdict ?? "...",
+		explanation: explanation ?? "...",
+		last_updated: hasFeedback ? text : undefined,
 	};
 }
 
-export function createPdfFile(file: File): PdfFile {
-	const id = nextFileId;
-	nextFileId += 1;
+export function createPdfFile(
+	file: File,
+	id: number,
+	criteria: Criterion[] = [],
+): PdfFile {
 	return {
 		id,
 		file,
+		criteria,
 	};
 }
 

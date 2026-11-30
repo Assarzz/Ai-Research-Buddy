@@ -21,13 +21,32 @@ def fetch_empirical_standards():
 
     return result
 
-def fetch_criteria(user_ID):
+def get_or_create_file(user_id: int, file_name: str) -> int:
     conn = sqlite3.connect("database.db")
     c = conn.cursor()
 
     c.execute("""
-    SELECT criterion, id, explanation, verdict FROM user_criteria WHERE user_id=?
-    """, (user_ID,)
+        INSERT OR IGNORE INTO files (user_id, file_name)
+        VALUES (?, ?)
+        """, (user_id, file_name)
+    )
+    c.execute("""
+        SELECT id FROM files WHERE user_id=? AND file_name=?
+        """, (user_id, file_name)
+    )
+    file_id = c.fetchone()[0]
+
+    conn.commit()
+    conn.close()
+    return file_id
+
+def fetch_criteria(user_ID, file_id):
+    conn = sqlite3.connect("database.db")
+    c = conn.cursor()
+
+    c.execute("""
+    SELECT criterion, id, explanation, verdict FROM user_criteria WHERE user_id=? AND file_id=?
+    """, (user_ID, file_id)
         )
     
     result = c.fetchall()
@@ -38,17 +57,17 @@ def fetch_criteria(user_ID):
 
     return toReturn
 
-def add_criterion(user_id: int,criterion: str) -> int:
+def add_criterion(user_id: int, file_id: int, criterion: str) -> int:
     """We return the new criterion id so that when this gets called in the frontend, we don't have to run a separate command to get it"""
     conn = sqlite3.connect("database.db")
     c = conn.cursor()
 
     try:
         c.execute("""
-            INSERT INTO user_criteria (user_id, criterion, explanation, verdict)
-            VALUES (?, ?, NULL, NULL)
+            INSERT INTO user_criteria (user_id, file_id, criterion, explanation, verdict)
+            VALUES (?, ?, ?, NULL, NULL)
             RETURNING id
-            """, (user_id, criterion)
+            """, (user_id, file_id, criterion)
                   )
         new_id = c.fetchone()[0]
     except Exception as e:
@@ -110,7 +129,7 @@ if __name__ == "__main__":
     print("---------Empirical Standards---------")
     print_empirical_standards()    
     print("---------Criteria for User ID 3---------")
-    print(fetch_criteria(3))
+    print(fetch_criteria(3, 1))
     print("---------Criterion----------")
     print_criterion()
     print("---------Users---------------")

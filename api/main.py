@@ -3,7 +3,7 @@ from flask import Flask, request, render_template_string, redirect, url_for, ses
 import db.verify
 import db.db
 import db.validate
-from db.criteria import add_criterion, update_criterion, fetch_criteria, fetch_empirical_standards
+from db.criteria import add_criterion, update_criterion, fetch_criteria, fetch_empirical_standards, get_or_create_file
 from ai.pdf_evaluate import evaluate
 import json
 import pymupdf
@@ -118,9 +118,17 @@ def api_signup():
 
 @app.route('/api/get_criteria')
 def get_criteria():
-    criterion = fetch_criteria(session.get("user_ID"))    
+    if session.get("user_ID") is None:
+        return {"error": "not logged in"}, 401
 
-    return jsonify(criterion)
+    file_name = request.args.get("file_name")
+    if not file_name:
+        return {"error": "missing file_name"}, 400
+
+    file_id = get_or_create_file(session.get("user_ID"), file_name)
+    criterion = fetch_criteria(session.get("user_ID"), file_id)
+
+    return jsonify({"file_id": file_id, "criteria": criterion})
 
 
 @app.route('/api/get_empirical_standards')
@@ -145,8 +153,8 @@ def add_criterion_route():
     if session.get("user") is None:
         return {"error": "not logged in"}
 
-    criterion = request.get_json()["criterion"]
-    new_id = add_criterion(session.get("user_ID"),criterion)
+    data = request.get_json()
+    new_id = add_criterion(session.get("user_ID"), data["file_id"], data["criterion"])
     return jsonify({
         "success": True, "id": new_id
     })

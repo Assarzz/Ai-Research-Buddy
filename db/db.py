@@ -24,13 +24,25 @@ def init_database():
 
 
     c.execute("""
+    CREATE TABLE IF NOT EXISTS files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        file_name TEXT NOT NULL,
+        UNIQUE(user_id, file_name),
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+    """)
+
+    c.execute("""
               CREATE TABLE IF NOT EXISTS user_criteria 
               (id INTEGER PRIMARY KEY AUTOINCREMENT,
               user_id INTEGER NOT NULL,
+              file_id INTEGER NOT NULL,
               criterion TEXT NOT NULL,
               explanation TEXT,
               verdict TEXT,
-              FOREIGN KEY (user_id) REFERENCES users(id)
+              FOREIGN KEY (user_id) REFERENCES users(id),
+              FOREIGN KEY (file_id) REFERENCES files(id)
                 );
     """)
 

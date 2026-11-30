@@ -2,11 +2,10 @@
 	import { onMount } from "svelte";
 	import PdfViewer from "./PdfViewer.svelte";
 	import Criteria from "./Criteria.svelte";
-	import { createPdfFile, isSameFile, type PdfFile, type Criterion } from "./types";
+	import { createPdfFile, isSameFile, newCriterion, type PdfFile } from "./types";
 
 	let { user } = $props();
 
-	let criteria: Criterion[] = $state([])
 	let files = $state<PdfFile[]>([]);
 	let activeFileId = $state<number | undefined>(undefined);
 
@@ -17,13 +16,43 @@
 		activeFileIndex !== -1 ? files[activeFileIndex] : undefined,
 	);
 
-	function handleFilePicked(file: File) {
-		const existing = files.find((f) => isSameFile(f.file, file));
+	async function handleFilePicked(file: File) {
+		const existing = files.find((f) => f.file.name === file.name);
 		if (existing) {
+			if (!isSameFile(existing.file, file)) {
+				existing.file = file;
+			}
 			activeFileId = existing.id;
 			return;
 		}
-		const pdfFile = createPdfFile(file);
+
+		const response = await fetch(
+			`/api/get_criteria?file_name=${encodeURIComponent(file.name)}`,
+		);
+		if (!response.ok) {
+			console.error("Failed to load file criteria:", response.status);
+			return;
+		}
+		const data: {
+			file_id: number;
+			criteria: {
+				criterion: string;
+				id: number;
+				explanation: string | null;
+				verdict: string | null;
+			}[];
+		} = await response.json();
+
+		const alreadyAdded = files.find((f) => f.id === data.file_id);
+		if (alreadyAdded) {
+			activeFileId = alreadyAdded.id;
+			return;
+		}
+
+		const loadedCriteria = data.criteria.map((c) =>
+			newCriterion(c.criterion, c.id, c.explanation, c.verdict),
+		);
+		const pdfFile = createPdfFile(file, data.file_id, loadedCriteria);
 		files.push(pdfFile);
 		activeFileId = pdfFile.id;
 	}
@@ -82,6 +111,9 @@
 				<ul class="file_list">
 					{#each files as pdfFile (pdfFile.id)}
 						{@const isActive = pdfFile.id === activeFileId}
+						{@const isLoading = pdfFile.criteria.some(
+							(c) => c.status === "loading",
+						)}
 						<li class="file_item" class:active={isActive}>
 							<button
 								type="button"
@@ -92,6 +124,12 @@
 								<span class="file_name"
 									>{pdfFile.file.name}</span
 								>
+								<span class="file_meta">
+									{#if isLoading}
+										<span class="loading_badge">...</span>
+									{/if}
+									{pdfFile.criteria.length}
+								</span>
 							</button>
 							<button
 								type="button"
@@ -109,8 +147,9 @@
 		</section>
 
 		<section class="criteria_section">
-			<Criteria bind:pdfFile={files[activeFileIndex]} bind:criteria={criteria}></Criteria>
-			{#if activeFileIndex === -1}
+			{#if activeFileIndex !== -1}
+				<Criteria bind:pdfFile={files[activeFileIndex]}></Criteria>
+			{:else}
 				<p class="empty_hint">
 					Select a file to view and edit its criteria.
 				</p>
@@ -229,7 +268,7 @@
 		white-space: nowrap;
 	}
 
-	/* .file_meta {
+	.file_meta {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
@@ -238,12 +277,12 @@
 		padding: 0.1rem 0.45rem;
 		border-radius: 999px;
 		background-color: rgba(255, 255, 255, 0.08);
-	} */
+	}
 
-	/* .loading_badge {
+	.loading_badge {
 		color: #60a5fa;
 		font-weight: 700;
-	} */
+	}
 
 	.file_remove_btn {
 		background: transparent;
