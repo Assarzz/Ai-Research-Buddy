@@ -2,23 +2,35 @@ import sqlite3
 import bcrypt
 
 def verifyAccount(name,  password):
+    account_dict = {
+        "account_validity": False,
+        "user_ID": "",
+    }
     conn = sqlite3.connect("database.db")
     c = conn.cursor()
 
     c.execute("""
-    SELECT password FROM users WHERE user_name=?
+    SELECT password, id FROM users WHERE user_name=?
     """, (name,)
     )
 
     result = c.fetchone()
+    
     conn.close()
 
     if result is None:
-        return False
+        return account_dict
 
-    stored_hash = result[0]
+    user_ID = result[1]    
+    stored_hash = result[0]    
 
-    return bcrypt.checkpw(
+    account_dict["account_validity"] = bcrypt.checkpw(
         password.encode("utf-8"),
         stored_hash.encode("utf-8")
     )
+    
+    account_dict["user_ID"] = user_ID
+
+    return account_dict
+
+

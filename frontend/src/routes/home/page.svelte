@@ -52,6 +52,9 @@
 			console.error(err);
 		}
 	});
+
+	let mode = $state("core_eval_standard");
+	
 </script>
 
 <div class="outer">

@@ -1,7 +1,8 @@
 import sqlite3
 import uuid
 import bcrypt
-import validate
+import db.validate as validate
+from db import empirical_standards
 
 def init_database():
     # Creates a connection to the db, will create a db if it does not already exist
@@ -19,6 +20,26 @@ def init_database():
         password TEXT
         );
     """)
+
+
+
+    c.execute("""
+              CREATE TABLE IF NOT EXISTS user_criteria 
+              (id INTEGER PRIMARY KEY AUTOINCREMENT,
+              user_id INTEGER NOT NULL,
+              criteria TEXT NOT NULL,
+              FOREIGN KEY (user_id) REFERENCES users(id)
+                );
+    """)
+
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS empirical_standards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        standard TEXT NOT NULL
+        );
+    """)
+
 
     # Create a chat_id with chat_id = str(uuid.uuid4())
     c.execute("""
@@ -40,6 +61,9 @@ def init_database():
         FOREIGN KEY (chat_id) REFERENCES chats(chat_id)
         );
     """)
+
+    #creates empirical standards in database
+    empirical_standards.init_empirical_standards()
 
     # Commit commands {.execute()} to db
     conn.commit()

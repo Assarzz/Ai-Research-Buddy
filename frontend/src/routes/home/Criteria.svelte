@@ -100,12 +100,102 @@
 			}
 		}
 	}
+
+	
+
+
+
+
+	let privateCriteria = $state<string[]>([]);
+
+	async function loadCriteria() {
+    	const response = await fetch("/api/get_criteria");
+    	const data = await response.json();
+		privateCriteria = data;
+	}
+
+	let showPopup = $state(false);
+    let customCriterion = $state("");
+	
+	async function saveCriterion() {
+    const response = await fetch("/api/add_criteria", {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            criteria: customCriterion
+        })
+    });
+    customCriterion = "";
+	}
+
+	let empiricalCriterion = $state("");
+	
+	async function loadEmpiricalStandards(){
+		const response = await fetch("/api/get_empirical_standards")
+		const data = await response.json();
+		empiricalCriterion = data;
+
+	}
+
 </script>
 
 <div class="criteria_panel">
 	<div class="criteria_header">
 		<h2>Criteria</h2>
 	</div>
+
+
+<button onclick={() => showPopup = true}>
+    Create Custom Criteria
+</button>
+
+
+{#if showPopup}
+    <div class="popup">
+        <h3>Create Custom Criterion</h3>
+
+        <input
+            bind:value={customCriterion}
+            placeholder="Enter criterion"
+        >
+        <button onclick={saveCriterion}>
+            Save
+        </button>
+		
+        <button onclick={() => showPopup = false}>
+            Close
+        </button>
+
+		<button onclick={loadCriteria}>
+			Load Personal Criteria From Database
+		</button>
+		
+		<h3>My Criteria</h3>
+
+
+        {#each privateCriteria as text}
+            <button onclick={() => pdfFile.criteria.push(newCriterion(text))}>
+			{text}
+			</button>
+		{/each}
+
+		<h3>Empirical Standards</h3>
+		<button onclick={loadEmpiricalStandards}>
+			Load loadEmpiricalStandards
+		</button>
+
+
+		{#each empiricalCriterion as text}
+			<button onclick={() => pdfFile.criteria.push(newCriterion(text))}>
+			{text}
+			</button>
+		{/each}
+
+    </div>
+{/if}
+
+
+
+
 
 	<div class="criteria_list">
 		{#each pdfFile.criteria as criterion, i (criterion.id)}
