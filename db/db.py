@@ -27,7 +27,9 @@ def init_database():
               CREATE TABLE IF NOT EXISTS user_criteria 
               (id INTEGER PRIMARY KEY AUTOINCREMENT,
               user_id INTEGER NOT NULL,
-              criteria TEXT NOT NULL,
+              criterion TEXT NOT NULL,
+              explanation TEXT,
+              verdict TEXT,
               FOREIGN KEY (user_id) REFERENCES users(id)
                 );
     """)
@@ -62,21 +64,21 @@ def init_database():
         );
     """)
 
-    #creates empirical standards in database
-    empirical_standards.init_empirical_standards()
-
     # Commit commands {.execute()} to db
     conn.commit()
 
     # Close connection
     conn.close()
 
+    #creates empirical standards in database
+    empirical_standards.init_empirical_standards()
+
 def add_user(user_name: str, email: str, password: str) -> bool:
     # Validate password and emil format
-    if not validate.validate_email(email):
+    if validate.validate_email(email):
         raise ValueError("Invalid email address")
 
-    if not validate.validate_password(password):
+    if validate.validate_password(password):
         raise ValueError(
             "Password must be at least 8 characters long and contain at least one of each: "
             "uppercase, lowercase, and special characters."

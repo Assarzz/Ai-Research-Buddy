@@ -1,8 +1,9 @@
+from datetime import timedelta
 from flask import Flask, request, render_template_string, redirect, url_for, session, Response, jsonify, stream_with_context
 import db.verify
 import db.db
 import db.validate
-from db.criteria import add_criteria, fetch_criteria, fetch_empirical_standards
+from db.criteria import add_criterion, update_criterion, fetch_criteria, fetch_empirical_standards
 from ai.pdf_evaluate import evaluate
 import json
 import pymupdf
@@ -12,6 +13,7 @@ app = Flask(__name__, static_folder="webpages/build/assets",
 app.config.update(
     # change to .env file
     SECRET_KEY="TEMP_CHANGE_TO_REAL_SECRET_KEY___uyfdggihdisdfbsDSAFUEPFAA",
+    PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -67,6 +69,7 @@ def api_login():
         user_ID = account["user_ID"]
 
     if user:
+        session.permanent = True
         session["user_ID"] = user_ID
         session["user"] = username
         return jsonify({"success": True})
@@ -93,22 +96,25 @@ def api_signup():
             "password_errors": password_errors
         }), 400
 
-    session['user'] = username
-    db.db.add_user(username, email, password)
+    if not db.db.add_user(username, email, password):
+        return jsonify({
+            "success": False
+        }), 409
 
     account = db.verify.verifyAccount(username, password)
     if account["account_validity"]:
-        
         user_ID = account["user_ID"]
+        session.permanent = True
+        session['user'] = username
         session['user_ID'] = user_ID
-        
+
         return jsonify({
             "success": True
         })
 
     return jsonify({
         "success": False
-    })
+    }), 500
 
 @app.route('/api/get_criteria')
 def get_criteria():
@@ -123,16 +129,26 @@ def get_empirical_standard():
     return jsonify(criterion)
 
 
-
-@app.route('/api/add_criteria', methods=["POST"])
-def save_criterion():
+@app.route('/api/update_criterion', methods=["POST"])
+def update_criterion_route():
     if session.get("user") is None:
         return {"error": "not logged in"}
 
-    criteria = request.get_json()["criteria"]
-    add_criteria(session.get("user_ID"),criteria)
+    data = request.get_json()
+    update_criterion(data["id"],data["criterion"], data["explanation"], data["verdict"])
     return jsonify({
         "success": True
+    })
+
+@app.route('/api/add_criterion', methods=["POST"])
+def add_criterion_route():
+    if session.get("user") is None:
+        return {"error": "not logged in"}
+
+    criterion = request.get_json()["criterion"]
+    new_id = add_criterion(session.get("user_ID"),criterion)
+    return jsonify({
+        "success": True, "id": new_id
     })
 
 

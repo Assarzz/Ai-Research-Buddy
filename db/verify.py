@@ -24,10 +24,13 @@ def verifyAccount(name,  password):
     user_ID = result[1]    
     stored_hash = result[0]    
 
-    account_dict["account_validity"] = bcrypt.checkpw(
-        password.encode("utf-8"),
-        stored_hash.encode("utf-8")
-    )
+    try:
+        account_dict["account_validity"] = bcrypt.checkpw(
+            password.encode("utf-8"),
+            stored_hash.encode("utf-8")
+        )
+    except ValueError:
+        return account_dict
     
     account_dict["user_ID"] = user_ID
 

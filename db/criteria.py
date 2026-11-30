@@ -26,29 +26,50 @@ def fetch_criteria(user_ID):
     c = conn.cursor()
 
     c.execute("""
-    SELECT criteria FROM user_criteria WHERE user_id=?
+    SELECT criterion, id, explanation, verdict FROM user_criteria WHERE user_id=?
     """, (user_ID,)
         )
     
     result = c.fetchall()
     conn.close()
-    
-    j = 0
+    toReturn = []
     for i in result:
-        result[j] = i[0]
-        j = j + 1
+        toReturn.append({"criterion": i[0], "id": i[1], "explanation":i[2], "verdict": i[3] })
 
-    return result
+    return toReturn
 
-def add_criteria(user_id,criteria):
+def add_criterion(user_id: int,criterion: str) -> int:
+    """We return the new criterion id so that when this gets called in the frontend, we don't have to run a separate command to get it"""
     conn = sqlite3.connect("database.db")
     c = conn.cursor()
 
     try:
         c.execute("""
-            INSERT INTO user_criteria (user_id, criteria)
-            VALUES (?, ?)
-            """, (user_id, criteria)
+            INSERT INTO user_criteria (user_id, criterion, explanation, verdict)
+            VALUES (?, ?, NULL, NULL)
+            RETURNING id
+            """, (user_id, criterion)
+                  )
+        new_id = c.fetchone()[0]
+    except Exception as e:
+        print("Error:", e)
+        conn.close()
+        return -1
+    conn.commit()
+    conn.close()
+    return new_id
+
+def update_criterion(id: int,criterion: str, explanation: str, verdict: str):
+    """Update the criterion in the database with the potentially new criterion text, llm explanation and llm verdict"""
+    conn = sqlite3.connect("database.db")
+    c = conn.cursor()
+
+    try:
+        c.execute("""
+            UPDATE user_criteria 
+            SET criterion = ?, explanation = ?, verdict = ?
+            WHERE id = ?
+            """, (criterion, explanation, verdict, id)
                   )
     except Exception as e:
         print("Error:", e)

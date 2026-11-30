@@ -1,12 +1,28 @@
 <script lang="ts">
 	import Status from "./Status.svelte";
+	import { onMount } from "svelte";
 	import {
 		type PdfFile,
 		newCriterion,
 		getCriterion,
+        type Criterion,
 	} from "./types";
 
-	let { pdfFile = $bindable() }: { pdfFile: PdfFile } = $props();
+	let { pdfFile = $bindable(), criteria = $bindable() }: { pdfFile: PdfFile, criteria: Criterion[] } = $props();
+
+	onMount(async () => {
+		const response = await fetch("/api/get_criteria");
+    	const data: {criterion: string, id: number, explanation: string, verdict: string}[] = await response.json();
+		data.forEach(criterion => {
+			console.log(criterion)
+			criteria.push(newCriterion(criterion.criterion, criterion.id, criterion.explanation, criterion.verdict ))
+		});
+
+		// criteria.push(newCriterion("The Paper has an abstract"));
+		// criteria.push(newCriterion("Each author has their email address included"));
+		// criteria.push(newCriterion("There is a significance statement"));
+
+	});
 
 	// Refresh the specified criteria for the current pdfFile.
 	// Captures pdfFile locally so switching to another file mid-request still updates the right file.
@@ -16,12 +32,11 @@
 			return;
 		}
 
-		const targetCriteria = targetFile.criteria;
 		const validIds: number[] = [];
 
 		// Update the status of each criterion object
 		for (const id of ids_to_update) {
-			const c = getCriterion(id, targetCriteria);
+			const c = getCriterion(id, criteria);
 			if (c) {
 				c.status = "loading";
 				validIds.push(id);
@@ -36,7 +51,7 @@
 		const formData = new FormData();
 		formData.append("pdfFile", targetFile.file);
 		for (const id of validIds) {
-			const c = getCriterion(id, targetCriteria);
+			const c = getCriterion(id, criteria);
 			if (c) {
 				formData.append("criteria", c.text);
 			}
@@ -69,7 +84,7 @@
 					const res = JSON.parse(line);
 					const c = getCriterion(
 						validIds[looking_for++],
-						targetCriteria,
+						criteria,
 					);
 					if (!c) continue;
 					c.verdict = res.verdict;
@@ -82,7 +97,7 @@
 			// Handle any trailing line without a final newline
 			if (buffer.trim() && looking_for < validIds.length) {
 				const res = JSON.parse(buffer);
-				const c = getCriterion(validIds[looking_for++], targetCriteria);
+				const c = getCriterion(validIds[looking_for++], criteria);
 				if (c) {
 					c.verdict = res.verdict;
 					c.explanation = res.explanation;
@@ -93,7 +108,7 @@
 		} catch (err) {
 			console.error("Failed to fetch criteria feedback:", err);
 			for (const id of validIds) {
-				const c = getCriterion(id, targetCriteria);
+				const c = getCriterion(id, criteria);
 				if (c && c.status === "loading") {
 					c.status = c.last_updated ? "old" : "unloaded";
 				}
@@ -102,29 +117,26 @@
 	}
 
 	
-
-
-
-
-	let privateCriteria = $state<string[]>([]);
-
-	async function loadCriteria() {
-    	const response = await fetch("/api/get_criteria");
-    	const data = await response.json();
-		privateCriteria = data;
+	async function updateCriterion(id: number, criterion: string, explanation: string, verdict: string) {
+		const response = await fetch("/api/update_criterion", {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            criterion, id, explanation, verdict
+        })
+    });
 	}
 
 	let showPopup = $state(false);
-    let customCriterion = $state("");
 	
-	async function saveCriterion() {
-    const response = await fetch("/api/add_criteria", {method: "POST",
+	async function addCriterion(criterion: string): Promise<number> {
+    const response = await fetch("/api/add_criterion", {method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
-            criteria: customCriterion
+            criterion: criterion
         })
     });
-    customCriterion = "";
+	const data = await response.json()
+	return data["id"]
 	}
 
 	let empiricalCriterion = $state("");
@@ -149,7 +161,7 @@
 </button>
 
 
-{#if showPopup}
+<!-- {#if showPopup}
     <div class="popup">
         <h3>Create Custom Criterion</h3>
 
@@ -191,22 +203,22 @@
 		{/each}
 
     </div>
-{/if}
+{/if} -->
 
 
 
 
 
 	<div class="criteria_list">
-		{#each pdfFile.criteria as criterion, i (criterion.id)}
+		{#each criteria as criterion, i (criterion.id)}
 			<div class="criterion">
 				<aside class="button_sidebar">
 					<!-- minus button https://allsvgicons.com/search/?q=minus -->
-					<button
+					<!-- <button
 						type="button"
 						title="Remove criterion"
 						onclick={() => {
-							pdfFile.criteria.splice(i, 1);
+							criteria.splice(i, 1);
 						}}
 					>
 						<svg
@@ -219,7 +231,7 @@
 								d="M19 12.998H5v-2h14z"
 							/></svg
 						>
-					</button>
+					</button> -->
 
 					<!-- redo button -->
 					<button
@@ -227,7 +239,12 @@
 						title="Re-evaluate criterion"
 						disabled={criterion.status === "loading"}
 						onclick={async () => {
+
+							const updated_text = criterion.text;
+							// Updates the specific Criterion object
 							await send([criterion.id]);
+							// Update the same criterion in the database
+							updateCriterion(criterion.id, updated_text, criterion.explanation, criterion.verdict)
 						}}
 					>
 						<svg
@@ -286,8 +303,11 @@
 			type="button"
 			class="action_btn add_btn"
 			title="Add criterion"
-			onclick={() => {
-				pdfFile.criteria.push(newCriterion("..."));
+			onclick={async () => {
+				const new_criterion = "...";
+				const id = await addCriterion(new_criterion);
+				console.log(id)
+				criteria.push(newCriterion(new_criterion, id));
 			}}
 		>
 			<svg
@@ -306,9 +326,14 @@
 			type="button"
 			id="send"
 			class="action_btn send_btn"
-			disabled={pdfFile.criteria.length === 0}
+			disabled={criteria.length === 0}
 			onclick={async () => {
-				await send(pdfFile.criteria.map((criterion) => criterion.id));
+				const updated_texts = criteria.map((criterion) => criterion.text)
+				await send(criteria.map((criterion) => criterion.id));
+				criteria.forEach((criterion, i) => {
+					updateCriterion(criterion.id, updated_texts[i])
+				});
+
 			}}>Get All New Feedback</button
 		>
 	</div>

@@ -2,10 +2,11 @@
 	import { onMount } from "svelte";
 	import PdfViewer from "./PdfViewer.svelte";
 	import Criteria from "./Criteria.svelte";
-	import { createPdfFile, isSameFile, type PdfFile } from "./types";
+	import { createPdfFile, isSameFile, type PdfFile, type Criterion } from "./types";
 
 	let { user } = $props();
 
+	let criteria: Criterion[] = $state([])
 	let files = $state<PdfFile[]>([]);
 	let activeFileId = $state<number | undefined>(undefined);
 
@@ -81,9 +82,6 @@
 				<ul class="file_list">
 					{#each files as pdfFile (pdfFile.id)}
 						{@const isActive = pdfFile.id === activeFileId}
-						{@const isLoading = pdfFile.criteria.some(
-							(c) => c.status === "loading",
-						)}
 						<li class="file_item" class:active={isActive}>
 							<button
 								type="button"
@@ -94,12 +92,6 @@
 								<span class="file_name"
 									>{pdfFile.file.name}</span
 								>
-								<span class="file_meta">
-									{#if isLoading}
-										<span class="loading_badge">...</span>
-									{/if}
-									{pdfFile.criteria.length}
-								</span>
 							</button>
 							<button
 								type="button"
@@ -117,9 +109,8 @@
 		</section>
 
 		<section class="criteria_section">
-			{#if activeFileIndex !== -1}
-				<Criteria bind:pdfFile={files[activeFileIndex]}></Criteria>
-			{:else}
+			<Criteria bind:pdfFile={files[activeFileIndex]} bind:criteria={criteria}></Criteria>
+			{#if activeFileIndex === -1}
 				<p class="empty_hint">
 					Select a file to view and edit its criteria.
 				</p>
@@ -238,7 +229,7 @@
 		white-space: nowrap;
 	}
 
-	.file_meta {
+	/* .file_meta {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
@@ -247,12 +238,12 @@
 		padding: 0.1rem 0.45rem;
 		border-radius: 999px;
 		background-color: rgba(255, 255, 255, 0.08);
-	}
+	} */
 
-	.loading_badge {
+	/* .loading_badge {
 		color: #60a5fa;
 		font-weight: 700;
-	}
+	} */
 
 	.file_remove_btn {
 		background: transparent;

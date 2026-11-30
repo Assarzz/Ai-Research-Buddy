@@ -8,19 +8,23 @@
         event.preventDefault();
         result = '';
 
-        const response = await fetch('/api/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ username, password })
-        });
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
 
-        const data = await response.json();
+            const data = await response.json();
 
-        if (response.ok && data.success) {
-            window.location.href = `/`;
-        } else {
+            if (response.ok && data.success) {
+                window.location.href = `/`;
+            } else {
+                result = 'failed';
+            }
+        } catch {
             result = 'failed';
         }
     }
@@ -38,7 +42,7 @@
             <input
                 type="text"
                 name="username"
-                placeholder="example@emailservice.com"
+                placeholder="username"
                 bind:value={username}
                 autocomplete="username"
                 required

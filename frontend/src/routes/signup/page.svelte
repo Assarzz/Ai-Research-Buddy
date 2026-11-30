@@ -18,7 +18,7 @@
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ username, password })
+            body: JSON.stringify({ username, password, email })
         });
 
         const data = await response.json();
@@ -31,7 +31,7 @@
             emailError = data.email_error || '';
             passwordErrors = data.password_errors || [];
             
-            result = data.message || '';
+            result = data.message || (!emailError && passwordErrors.length === 0 ? 'failed' : '');
         }
     }
 </script>

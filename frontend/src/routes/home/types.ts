@@ -12,22 +12,18 @@ export type Criterion = {
 export type PdfFile = {
 	id: number;
 	file: File;
-	criteria: Criterion[];
 };
 
-let nextCriterionId = 0;
 let nextFileId = 0;
 
-export function newCriterion(text: string): Criterion {
-	const id = nextCriterionId;
-	nextCriterionId += 1;
+export function newCriterion(text: string, id: number, explanation: string = "...", verdict: string = "..."): Criterion {
 	return {
 		id,
 		text,
-		status: "unloaded",
-		verdict: "...",
-		explanation: "...",
-		last_updated: undefined,
+		status: explanation == "..." ? "unloaded": "loaded",
+		verdict,
+		explanation,
+		last_updated: explanation == "..." ? undefined: text,
 	};
 }
 
@@ -37,11 +33,6 @@ export function createPdfFile(file: File): PdfFile {
 	return {
 		id,
 		file,
-		criteria: [
-			newCriterion("The Paper has an abstract"),
-			newCriterion("Each author has their email address included"),
-			newCriterion("There is a significance statement"),
-		],
 	};
 }
 
