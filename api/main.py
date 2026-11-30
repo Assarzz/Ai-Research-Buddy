@@ -1,6 +1,7 @@
 from flask import Flask, request, render_template_string, redirect, url_for, session, Response, jsonify, stream_with_context
 import db.verify
 import db.db
+import db.validate
 from db.criteria import add_criteria, fetch_criteria, fetch_empirical_standards
 from ai.pdf_evaluate import evaluate
 import json
