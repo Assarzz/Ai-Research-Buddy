@@ -2,11 +2,16 @@
 <script>
     let username = $state('');
     let password = $state('');
+    let email = $state('');
+    let emailError = $state('');
+    let passwordErrors = $state([]);
     let result = $state('');
 
     async function login(event) {
         event.preventDefault();
         result = '';
+        emailError = '';
+        passwordErrors = [];
 
         const response = await fetch('/api/signup', {
             method: 'POST',
@@ -23,7 +28,10 @@
         if (response.ok && data.success) {
             window.location.href = `/`;
         } else {
-            result = 'failed';
+            emailError = data.email_error || '';
+            passwordErrors = data.password_errors || [];
+            
+            result = data.message || '';
         }
     }
 </script>
@@ -38,9 +46,22 @@
     <div class="move-good">
         <form onsubmit={login}>
             <input
+                type="email"
+                name="email"
+                placeholder="example@emailservice.com"
+                bind:value={email}
+                autocomplete="email"
+                required
+            />
+
+            {#if emailError}
+                <p class="wrong">{emailError}</p>
+            {/if}
+            
+            <input
                 type="text"
                 name="username"
-                placeholder="example@emailservice.com"
+                placeholder="username"
                 bind:value={username}
                 autocomplete="username"
                 required
@@ -54,6 +75,14 @@
                 autocomplete="current-password"
                 required
             />
+
+            {#if passwordErrors.length > 0}
+                <ul class="wrong-list">
+                    {#each passwordErrors as error}
+                        <li>{error}</li>
+                    {/each}
+                </ul>
+            {/if}
 
             <br />
             <button type="submit">CREATE ACCOUNT</button>
@@ -88,6 +117,13 @@
 
     .wrong {
         color: red;
+    }
+
+    .wrong-list {
+        color: red;
+        text-align: left;
+        margin: 10px auto;
+        padding-left: 20px;
     }
 
     .move-good {
