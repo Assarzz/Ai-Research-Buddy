@@ -21,7 +21,7 @@ First explain your reasoning in one to three plain sentences, then the verdict: 
 SCHEMA = {
     "type": "object",
     "properties": {
-        "explanation": {"type": "string"},
+        "explanation": {"type": "string", "maxLength": 6000},
         "verdict": {"type": "string", "enum": ["fulfilled", "partially", "not_fulfilled"]},
     },
     "required": ["explanation", "verdict"],
@@ -33,7 +33,7 @@ def render_pages(doc: pymupdf.Document, pages_to_use: list[int], max_side: int =
     pages = []
     page_num = 1
     for page in doc:
-        if page_num not in pages_to_use:
+        if page_num in pages_to_use:
             page_num += 1
             continue
         zoom = min(max_side / max(page.rect.width, page.rect.height), 200 / 72)  # cap at 200 dpi
@@ -80,7 +80,7 @@ def qwen3vl_image_tokens(
 def evaluate(
     pdf: str | pymupdf.Document,
     criteria: list[str],
-    pages_to_use: list[int],
+    pages_to_exclude: list[int],
     model: str = DEFAULT_MODEL,
     max_side: int = 1024,
     host: str | None = None,
@@ -97,13 +97,13 @@ def evaluate(
     else:
         doc = pdf
     
-    pages = render_pages(doc, pages_to_use, max_side)
+    pages = render_pages(doc, pages_to_exclude, max_side)
     client = ollama.Client(host=host)
     paper = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"The set of pages from the paper ({len(pages)} pages):", "images": [png for png, _, _ in pages]},
     ]
-    options = {"num_ctx": context_size(pages), "temperature": 0, "num_predict": 1024}
+    options = {"num_ctx": context_size(pages), "temperature": 0.5, "num_predict": 1024}
 
     for criterion in criteria:
         response = client.chat(

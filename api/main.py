@@ -236,11 +236,11 @@ def api_grade_paper():
 
     pdf_bytes = file.read()
     criteria = request.form.getlist("criteria")
-    pages = request.form.getlist("pages")
-    pages = sorted(list(map(int, pages)))
+    pages_to_exclude = request.form.getlist("pages")
+    pages_to_exclude = sorted(list(map(int, pages_to_exclude)))
     @stream_with_context
     def generate():
         with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
-            for result in evaluate(doc, criteria, pages):
+            for result in evaluate(doc, criteria, pages_to_exclude):
                 yield json.dumps(result) + "\n"
     return Response(generate(), mimetype="application/x-ndjson")

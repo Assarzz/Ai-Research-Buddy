@@ -5,37 +5,6 @@
 	import { createPdfFile, isSameFile, newCriterion, type PdfFile } from "./types";
 
 
-	let selectedPages = $state("")
-	let parsedSelectedPages: number[] | null = $derived.by(() => {
-		const ranges = selectedPages.split(",");
-		if (ranges.length == 0){
-			return null;
-		}
-		let selected: Set<number> = new Set()
-		
-		for(const range of ranges){
-			
-			const boundries = range.trim().split(":");
-			
-			if (boundries.length != 2){
-					return null;
-			}
-			const num1 = Number(boundries[0])
-			const num2 = Number(boundries[1])
-			console.log(boundries)
-			console.log(num2)
-			if (isNaN(num1) || isNaN(num2) || boundries[0]=="" || boundries[1] == ""){
-				return null;
-			}
-			for (let i = num1; i<= num2; i++ ){
-				selected.add(i);
-			}
-		}
-		return [...selected];
-
-	})
-
-
 	let { user } = $props();
 
 	let files = $state<PdfFile[]>([]);
@@ -47,6 +16,37 @@
 	let activeFile = $derived(
 		activeFileIndex !== -1 ? files[activeFileIndex] : undefined,
 	);
+
+
+	let selectedPagesToExclude = $state("")
+	let parsedSelectedPagesToExclude: number[] = $derived.by(() => {
+		const ranges = selectedPagesToExclude.split(",");
+		if (ranges.length == 0){
+			return [];
+		}
+		let selected: Set<number> = new Set()
+		
+		for(const range of ranges){
+			
+			const boundries = range.trim().split(":");
+			
+			if (boundries.length != 2){
+					return [];
+			}
+			const num1 = Number(boundries[0])
+			const num2 = Number(boundries[1])
+			console.log(boundries)
+			console.log(num2)
+			if (isNaN(num1) || isNaN(num2) || boundries[0]=="" || boundries[1] == ""){
+				return [];
+			}
+			for (let i = num1; i<= num2; i++ ){
+				selected.add(i);
+			}
+		}
+		return [...selected];
+
+	})
 
 	async function handleFilePicked(file: File) {
 		const existing = files.find((f) => f.file.name === file.name);
@@ -268,7 +268,7 @@
 
 		<section class="criteria_section">
 			{#if activeFileIndex !== -1}
-				<Criteria bind:parsedSelectedPages={parsedSelectedPages} bind:pdfFile={files[activeFileIndex]}></Criteria>
+				<Criteria bind:parsedSelectedPagesToExclude={parsedSelectedPagesToExclude} bind:pdfFile={files[activeFileIndex]}></Criteria>
 			{:else}
 				<p class="empty_hint">
 					Select a file to view and edit its criteria.
@@ -279,18 +279,24 @@
 
 	<div class="pdf_viewer">
 
+		{#if files.length != 0}
 		<div class="page_selector">
-			<h3>Included Pages</h3>
-			<input type="text" bind:value={selectedPages}>
-			<details>{parsedSelectedPages}</details>
-			{#if parsedSelectedPages == null}
-				<p class="no_pages_selected">No pages selected</p>
 
-			{:else}
-				<p> {parsedSelectedPages.length} pages selected</p>
-			{/if}
+			<div >
+				<h3>Excluded Pages </h3>
+				<p class="empty_hint"> For example `1:4, 10:15` excludes pages 1 to 4 and 10 to 15 (inclusive).</p>
+			</div>
+			<div class="pages_to_exclude_input">
+				<input type="text" bind:value={selectedPagesToExclude}>
+				<p > Excluded pages: {parsedSelectedPagesToExclude.length} </p>
+				<details>{parsedSelectedPagesToExclude}</details>
+			</div>
+			
+
 
 		</div>
+		{/if}
+
 
 		<PdfViewer
 			selectedPdf={activeFile?.file}
@@ -308,10 +314,11 @@
 	}
 
 	.page_selector {
-		display: flex;
+		
 		flex-direction: row;
 		gap: 10px;
-		margin: 10px;
+		margin: 8px;
+		
 	}
 
 	.page_selector input {
@@ -323,8 +330,13 @@
 		border-radius: 5px;
 		font-size: 0.92rem;
 	}
-	.no_pages_selected {
-		color: var(--error);
+
+	.pages_to_exclude_input{
+		display: flex;
+		flex-direction: row;
+		gap: 10px;
+		align-items: center;
+		
 	}
 	.pdf_viewer,
 	.sidebar {
