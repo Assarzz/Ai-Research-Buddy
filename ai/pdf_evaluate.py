@@ -10,7 +10,7 @@ import pymupdf
 # If we had all criteria bunched together from the start, we could just pass them all at once and then caching doesn't matter and qwen3.5 is for sure better.
 DEFAULT_MODEL = "qwen3-vl:2b-instruct-q8_0"
 
-SYSTEM_PROMPT = """You are an examiner evaluating an academic paper. The paper is attached as images, one per page, in page order (image 1 is page 1). Base every judgement only on what the paper actually contains. Be strict rather than lenient."""
+SYSTEM_PROMPT = """You are an examiner evaluating an academic paper. The paper is attached as a set of images in sequential order, one image per page, with potential gaps for those images not deemed important to the question. You shall assume that no information important to the question as been left. Do not refer to images by numbers or absolute positions in the paper. If needed, refer to a sections position relative to other sections. Base every judgement only on what the paper actually contains."""
 
 TASK = """Does the paper fulfill this criterion?
 Criterion: {criterion}
@@ -28,13 +28,19 @@ SCHEMA = {
 }
 
 
-def render_pages(doc: pymupdf.Document, max_side: int = 1024) -> list[tuple[bytes, int, int]]:
+def render_pages(doc: pymupdf.Document, pages_to_use: list[int], max_side: int = 1024) -> list[tuple[bytes, int, int]]:
     """Render every page to PNG with its longest side at most max_side pixels. Returns (png, width, height)."""
     pages = []
+    page_num = 1
     for page in doc:
+        if page_num not in pages_to_use:
+            page_num += 1
+            continue
         zoom = min(max_side / max(page.rect.width, page.rect.height), 200 / 72)  # cap at 200 dpi
         pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
         pages.append((pix.tobytes("png"), pix.width, pix.height))
+        page_num += 1
+
     return pages
 
 
@@ -44,13 +50,37 @@ def context_size(pages: list[tuple[bytes, int, int]]) -> int:
     It depends only on the paper, so all criteria use the same value: changing num_ctx
     reloads the model and discards the cached pages. Ollama silently truncates prompts
     that don't fit, so this errs on the large side (one token per 28x28 pixel patch)."""
-    tokens = sum(w * h / 784 for _, w, h in pages) + 4096
+    tokens = sum(qwen3vl_image_tokens(w, h) for _, w, h in pages) + 4096
+    
+    print("context_size: ",int(tokens // 4096 + 1) * 4096)
     return int(tokens // 4096 + 1) * 4096
 
+
+import math
+
+def qwen3vl_image_tokens(
+    w: int,
+    h: int,
+    factor: int = 32,
+    min_pixels: int = 1024 * 32 * 32,
+    max_pixels: int = 16384 * 32 * 32,
+) -> int:
+    h_bar = round(h / factor) * factor
+    w_bar = round(w / factor) * factor
+    if h_bar * w_bar > max_pixels:
+        beta = math.sqrt((h * w) / max_pixels)
+        h_bar = max(factor, math.floor(h / beta / factor) * factor)
+        w_bar = max(factor, math.floor(w / beta / factor) * factor)
+    elif h_bar * w_bar < min_pixels:
+        beta = math.sqrt(min_pixels / (h * w))
+        h_bar = math.ceil(h * beta / factor) * factor
+        w_bar = math.ceil(w * beta / factor) * factor
+    return (h_bar // factor) * (w_bar // factor) + 2  # +2 for vision start/end tokens
 
 def evaluate(
     pdf: str | pymupdf.Document,
     criteria: list[str],
+    pages_to_use: list[int],
     model: str = DEFAULT_MODEL,
     max_side: int = 1024,
     host: str | None = None,
@@ -66,11 +96,12 @@ def evaluate(
         doc = pymupdf.open(pdf)
     else:
         doc = pdf
-    pages = render_pages(doc, max_side)
+    
+    pages = render_pages(doc, pages_to_use, max_side)
     client = ollama.Client(host=host)
     paper = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"The paper ({len(pages)} pages):", "images": [png for png, _, _ in pages]},
+        {"role": "user", "content": f"The set of pages from the paper ({len(pages)} pages):", "images": [png for png, _, _ in pages]},
     ]
     options = {"num_ctx": context_size(pages), "temperature": 0, "num_predict": 1024}
 

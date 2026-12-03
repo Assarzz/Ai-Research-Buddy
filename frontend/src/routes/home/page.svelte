@@ -4,6 +4,38 @@
 	import Criteria from "./Criteria.svelte";
 	import { createPdfFile, isSameFile, newCriterion, type PdfFile } from "./types";
 
+
+	let selectedPages = $state("")
+	let parsedSelectedPages: number[] | null = $derived.by(() => {
+		const ranges = selectedPages.split(",");
+		if (ranges.length == 0){
+			return null;
+		}
+		let selected: Set<number> = new Set()
+		
+		for(const range of ranges){
+			
+			const boundries = range.trim().split(":");
+			
+			if (boundries.length != 2){
+					return null;
+			}
+			const num1 = Number(boundries[0])
+			const num2 = Number(boundries[1])
+			console.log(boundries)
+			console.log(num2)
+			if (isNaN(num1) || isNaN(num2) || boundries[0]=="" || boundries[1] == ""){
+				return null;
+			}
+			for (let i = num1; i<= num2; i++ ){
+				selected.add(i);
+			}
+		}
+		return [...selected];
+
+	})
+
+
 	let { user } = $props();
 
 	let files = $state<PdfFile[]>([]);
@@ -236,7 +268,7 @@
 
 		<section class="criteria_section">
 			{#if activeFileIndex !== -1}
-				<Criteria bind:pdfFile={files[activeFileIndex]}></Criteria>
+				<Criteria bind:parsedSelectedPages={parsedSelectedPages} bind:pdfFile={files[activeFileIndex]}></Criteria>
 			{:else}
 				<p class="empty_hint">
 					Select a file to view and edit its criteria.
@@ -244,7 +276,22 @@
 			{/if}
 		</section>
 	</aside>
+
 	<div class="pdf_viewer">
+
+		<div class="page_selector">
+			<h3>Included Pages</h3>
+			<input type="text" bind:value={selectedPages}>
+			<details>{parsedSelectedPages}</details>
+			{#if parsedSelectedPages == null}
+				<p class="no_pages_selected">No pages selected</p>
+
+			{:else}
+				<p> {parsedSelectedPages.length} pages selected</p>
+			{/if}
+
+		</div>
+
 		<PdfViewer
 			selectedPdf={activeFile?.file}
 			onFilePicked={handleFilePicked}
@@ -260,6 +307,25 @@
 		overflow: hidden;
 	}
 
+	.page_selector {
+		display: flex;
+		flex-direction: row;
+		gap: 10px;
+		margin: 10px;
+	}
+
+	.page_selector input {
+		padding: 0.35rem 0.5rem;
+		margin: 0;
+		background-color: var(--bg);
+		color: var(--text);
+		border: 1px solid var(--border);
+		border-radius: 5px;
+		font-size: 0.92rem;
+	}
+	.no_pages_selected {
+		color: var(--error);
+	}
 	.pdf_viewer,
 	.sidebar {
 		flex: 1;

@@ -6,7 +6,7 @@
 		getCriterion,
 	} from "./types";
 
-	let { pdfFile = $bindable() }: { pdfFile: PdfFile } = $props();
+	let { pdfFile = $bindable(), parsedSelectedPages = $bindable() }: { pdfFile: PdfFile, parsedSelectedPages: number[] | null } = $props();
 
 	// Refresh the specified criteria for the current pdfFile.
 	// Captures pdfFile locally so switching to another file mid-request still updates the right file.
@@ -42,6 +42,9 @@
 				sentTexts.set(id, c.text);
 				formData.append("criteria", c.text);
 			}
+		}
+		for (const page of parsedSelectedPages){
+			formData.append("pages", String(page));
 		}
 
 		try {
@@ -212,7 +215,7 @@
 					<button
 						type="button"
 						title="Re-evaluate criterion"
-						disabled={criterion.status === "loading"}
+						disabled={criterion.status === "loading" || parsedSelectedPages === null}
 						onclick={async () => {
 							await send([criterion.id]);
 						}}
@@ -298,7 +301,7 @@
 			type="button"
 			id="send"
 			class="action_btn send_btn"
-			disabled={pdfFile.criteria.length === 0}
+			disabled={pdfFile.criteria.length === 0 || parsedSelectedPages === null}
 			onclick={async () => {
 				await send(pdfFile.criteria.map((criterion) => criterion.id));
 			}}>Get All New Feedback</button
