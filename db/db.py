@@ -164,19 +164,32 @@ def create_file(user_id, file_name, pdf_data: bytes):
             return
 
         print("not exist")
+        
+        if result is None:
+            c.execute("""
+            INSERT OR REPLACE INTO files (user_id, file_name, file_data)
+            VALUES (?,?,?)
+            """, (user_id, file_name, sqlite3.Binary(pdf_data))
+            )
 
-        c.execute("""
-        INSERT OR REPLACE INTO files (user_id, file_name, file_data)
-        VALUES (?,?,?)
-        """, (user_id, file_name, sqlite3.Binary(pdf_data))
-        )
+            inserted_row = c.lastrowid
 
-        inserted_row = c.lastrowid
+            print("Rows inserted:", c.rowcount)
+            # user_id INTEGER NOT NULL,
+            # file_name TEXT NOT NULL,
+            # file_data BLOB,
+        else:
+            c.execute("""
+            UPDATE files set file_data = ?
+                WHERE user_id = ? AND file_name = ?
+            VALUES (?,?,?)
+            """, (sqlite3.Binary(pdf_data), user_id, file_name)
+            )
 
-        print("Rows inserted:", c.rowcount)
-        # user_id INTEGER NOT NULL,
-        # file_name TEXT NOT NULL,
-        # file_data BLOB,
+            inserted_row = c.lastrowid
+
+            print("Rows inserted:", c.rowcount)
+
 
         conn.commit()
         conn.close()
