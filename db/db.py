@@ -182,7 +182,6 @@ def create_file(user_id, file_name, pdf_data: bytes):
             c.execute("""
             UPDATE files set file_data = ?
                 WHERE user_id = ? AND file_name = ?
-            VALUES (?,?,?)
             """, (sqlite3.Binary(pdf_data), user_id, file_name)
             )
 
