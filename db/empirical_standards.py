@@ -2,8 +2,8 @@ import sqlite3
 
 def init_empirical_standards():
     standards_lst = [
-        "describes the proposed artifact in adequate detail1",
-        "justifies the need for, usefulness of, or relevance of the proposed artifact2",
+        "Describes the proposed artifact in adequate detail",
+        "Justifies the need for, usefulness of, or relevance of the proposed artifact",
         """EITHER: discusses state-of-art alternatives (and their strengths, weaknesses and limitations)
         OR: explains why no state-of-art alternatives exist
         OR: provides compelling argument that direct comparisons are impractical""",

@@ -116,11 +116,11 @@
     }
 
     .wrong {
-        color: red;
+        color: var(--error);
     }
 
     .wrong-list {
-        color: red;
+        color: var(--error);
         text-align: left;
         margin: 10px auto;
         padding-left: 20px;
