@@ -18,11 +18,10 @@ Criterion: {criterion}
 First explain your reasoning in one to three plain sentences, then the verdict: "fulfilled", "partially" (addressed but incompletely) or "not_fulfilled" (not addressed or contradicted)."""
 
 # Reasoning fields come before the verdict so the model reasons before it commits.
-# maxLength stops small models from looping on the same sentence until num_predict cuts them off.
 SCHEMA = {
     "type": "object",
     "properties": {
-        "explanation": {"type": "string", "maxLength": 600},
+        "explanation": {"type": "string"},
         "verdict": {"type": "string", "enum": ["fulfilled", "partially", "not_fulfilled"]},
     },
     "required": ["explanation", "verdict"],
