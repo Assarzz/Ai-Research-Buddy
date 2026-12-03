@@ -9,6 +9,29 @@
 
 	let objectUrl = $state("");
 
+
+	async function createFile() {
+		console.log("Creating file")
+		const formData = new FormData();
+		formData.append("pdfFile", selectedPdf);
+		formData.append("file_path", selectedPdf.name)
+
+		try {
+			const resp = await fetch("/api/add_file", {
+				method: "POST",
+				body: formData,
+			});
+
+			if (!resp.ok || !resp.body) {
+				throw new Error(`Request failed with status ${resp.status}`);
+			}
+
+		} catch (err) {
+			console.error("Failed to create pdf:", err);
+		}
+
+	}
+
 	// When selectedPdf changes, create a fresh object URL for the embed and revoke the old one.
 	$effect(() => {
 		if (!selectedPdf) {
@@ -18,10 +41,45 @@
 		const url = URL.createObjectURL(selectedPdf);
 		objectUrl = url;
 
+				createFile();
+
 		return () => {
 			URL.revokeObjectURL(url);
 		};
 	});
+
+	async function getFileData(filePath) {
+		const formData = new FormData();
+		formData.append("file_path", filePath)
+
+		try {
+			const resp = await fetch("/api/get_file", {
+				method: "POST",
+				body: formData,
+			});
+
+			if (!resp.ok || !resp.body) {
+				throw new Error(`Request failed with status ${resp.status}`);
+			}
+
+			console.log("got data")
+
+			const blob = await resp.blob()
+
+				console.log(blob)
+				
+
+		    selectedPdf = new File([await blob], filePath, {
+				type: "application/pdf",
+				});
+
+		    
+
+		} catch (err) {
+			console.error("Failed to create pdf:", err);
+		}
+
+	}
 
 	function handleFileChange(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;

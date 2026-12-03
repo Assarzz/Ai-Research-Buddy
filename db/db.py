@@ -28,6 +28,7 @@ def init_database():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
         file_name TEXT NOT NULL,
+        file_data BLOB,
         UNIQUE(user_id, file_name),
         FOREIGN KEY (user_id) REFERENCES users(id)
         );
@@ -136,5 +137,111 @@ def save_msg(chat_id, message):
     conn.close()
 
 
+def create_file(user_id, file_name, pdf_data: bytes):
+    try:
+        conn = sqlite3.connect("database.db")
+        c = conn.cursor()
+
+        print("test")
+        print(user_id)
+        print(file_name)
+        print("Type:", type(pdf_data))
+        print("Length:", len(pdf_data))
+        print("First 20 bytes:", pdf_data[:20])
+
+        c.execute("""
+            SELECT file_data
+            FROM files
+            WHERE user_id = ? and file_name = ?
+        """, (user_id, file_name))
+
+        result = c.fetchone()
+
+
+        if result is not None and result[0] is not None:
+            conn.commit()
+            conn.close()
+            return
+
+        print("not exist")
+
+        c.execute("""
+        INSERT OR REPLACE INTO files (user_id, file_name, file_data)
+        VALUES (?,?,?)
+        """, (user_id, file_name, sqlite3.Binary(pdf_data))
+        )
+
+        inserted_row = c.lastrowid
+
+        print("Rows inserted:", c.rowcount)
+        # user_id INTEGER NOT NULL,
+        # file_name TEXT NOT NULL,
+        # file_data BLOB,
+
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print("Error:", e)
+        conn.close()
+        return False
+
+
+def get_file(user_id, file_name) -> bytes:
+    try:
+
+        conn = sqlite3.connect("database.db")
+        c = conn.cursor()
+
+        c.execute("""
+        SELECT file_data FROM files WHERE user_id=? AND file_name=?
+        """, (user_id, file_name)
+        )
+
+        data = c.fetchone()
+        conn.commit()
+        conn.close()
+        return data[0]
+    except Exception as e:
+        print("Error:", e)
+        conn.close()
+        return False
+    return False
+        
+
+def get_all_files(user_id):
+    conn = sqlite3.connect("database.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, file_name
+        FROM files
+        WHERE user_id = ?
+        AND LOWER(file_name) LIKE '%.pdf'
+    """, (user_id,))
+
+    pdfs = cursor.fetchall()
+    conn.close()
+
+    return pdfs
+
+
+def remove_file(user_id, file_id):
+    conn = sqlite3.connect("database.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        DELETE
+        FROM files
+        WHERE user_id = ?
+        AND id = ?
+    """, (user_id, file_id))
+
+    conn.commit()
+
+    conn.close()
+
+
 if __name__ == "__main__":
     init_database()
+
+

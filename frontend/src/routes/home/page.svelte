@@ -57,9 +57,28 @@
 		activeFileId = pdfFile.id;
 	}
 
-	function removeFile(id: number) {
+	async function removeFile(id: number) {
 		const idx = files.findIndex((f) => f.id === id);
 		if (idx === -1) return;
+
+
+		const formData = new FormData();
+		formData.append("file_id", id)
+
+		try {
+			const resp = await fetch("/api/remove_file", {
+				method: "POST",
+				body: formData,
+			});
+
+			if (!resp.ok || !resp.body) {
+				throw new Error(`Request failed with status ${resp.status}`);
+			}
+
+		} catch (err) {
+			console.error("Failed to create pdf:", err);
+		}
+
 		files.splice(idx, 1);
 		if (activeFileId === id) {
 			const next = files[idx] ?? files[idx - 1];
@@ -77,7 +96,75 @@
 			console.log(user);
 			if (!user) {
 				window.location.href = "/#/login";
+				return;
 			}
+
+
+				const resp = await fetch("/api/get_all_file_ids");
+				console.log(resp)
+				const found_files = await resp.json();
+				console.log(found_files)
+
+				console.log(found_files.length)
+
+				for (var i = 0; i < found_files.length; i++) {
+						console.log(found_files[i])
+
+						const criteria_resp = await fetch(
+							`/api/get_criteria?file_name=${encodeURIComponent(found_files[i][1])}`,
+						);
+						if (!criteria_resp.ok) {
+							console.error("Failed to load file criteria:", criteria_resp.status);
+							return;
+						}
+						const data: {
+							file_id: number;
+							criteria: {
+								criterion: string;
+								id: number;
+								explanation: string | null;
+								verdict: string | null;
+							}[];
+						} = await criteria_resp.json();
+
+
+
+						const formData = new FormData();
+						formData.append("file_path", found_files[i][1])
+						let pdf_file;
+						try {
+							const file_resp = await fetch("/api/get_file", {
+								method: "POST",
+								body: formData,
+							});
+
+							if (!file_resp.ok || !file_resp.body) {
+								throw new Error(`Request failed with status ${resp.status}`);
+							}
+
+							console.log("got data")
+
+							let blob = await file_resp.blob()
+
+								console.log(blob)
+								
+
+							pdf_file = new File([await blob], found_files[i][1], {
+								type: "application/pdf",
+								});
+						} catch (err) {
+							console.error("Failed to create pdf:", err);
+						}
+
+						const loadedCriteria = data.criteria.map((c) =>
+							newCriterion(c.criterion, c.id, c.explanation, c.verdict),
+						);
+						const pdfFile = createPdfFile(pdf_file, found_files[i][0], loadedCriteria);
+						files.push(pdfFile);
+
+
+				}
+
 		} catch (err) {
 			console.error(err);
 		}
@@ -85,6 +172,7 @@
 
 	let mode = $state("core_eval_standard");
 	
+
 </script>
 
 <div class="outer">
