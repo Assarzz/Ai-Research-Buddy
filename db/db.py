@@ -16,12 +16,12 @@ def init_database():
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_name TEXT NOT NULL,
+        first_name TEXT NOT NULL,
+        last_name TEXT NOT NULL,
         email TEXT UNIQUE,
         password TEXT
         );
     """)
-
-
 
     c.execute("""
     CREATE TABLE IF NOT EXISTS files (
@@ -47,14 +47,12 @@ def init_database():
                 );
     """)
 
-
     c.execute("""
     CREATE TABLE IF NOT EXISTS empirical_standards (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         standard TEXT NOT NULL
         );
     """)
-
 
     # Create a chat_id with chat_id = str(uuid.uuid4())
     c.execute("""
@@ -86,7 +84,7 @@ def init_database():
     #creates empirical standards in database
     empirical_standards.init_empirical_standards()
 
-def add_user(user_name: str, email: str, password: str) -> bool:
+def add_user(user_name: str, first_name: str, last_name: str, email: str, password: str) -> bool:
     # Validate password and emil format
     if validate.validate_email(email):
         raise ValueError("Invalid email address")
@@ -108,9 +106,9 @@ def add_user(user_name: str, email: str, password: str) -> bool:
 
     try:
         c.execute("""
-            INSERT INTO users (user_name, email, password)
-            VALUES (?, ?, ?)
-            """, (user_name, email, password_hash)
+            INSERT INTO users (user_name, first_name, last_name, email, password)
+            VALUES (?, ?, ?, ?, ?)
+            """, (user_name, first_name, last_name, email, password_hash)
                   )
     except Exception as e:
         print("Error:", e)
