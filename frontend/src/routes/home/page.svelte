@@ -204,6 +204,15 @@
 
 	let mode = $state("core_eval_standard");
 	
+	async function logout() {
+		const response = await fetch('/api/logout', {
+			method: 'POST'
+		});
+		if (response.ok) {
+            window.location.href = `/#/login`;    
+			console.log("User logged out")
+		}
+	}
 
 </script>
 
@@ -298,6 +307,11 @@
 		{/if}
 
 
+	<button class="logout_button" onclick={logout}>
+		Log Out
+	</button>
+
+
 		<PdfViewer
 			selectedPdf={activeFile?.file}
 			onFilePicked={handleFilePicked}
@@ -306,6 +320,14 @@
 </div>
 
 <style>
+	.logout_button{
+		background-color:#3b82f6;
+		padding: 5px 10px;
+	}
+	.logout_button:hover{
+		background-color:#60a5fa;
+	}
+	
 	.outer {
 		display: flex;
 		flex-direction: row;

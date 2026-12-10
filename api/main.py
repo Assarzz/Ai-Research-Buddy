@@ -77,6 +77,14 @@ def api_login():
 
     return jsonify({"success": False}), 401
 
+@app.route("/api/logout", methods=["POST"])
+def api_logout():
+    
+    session["user_ID"] = None
+    session["user"] = None
+
+    return jsonify({"success": True})
+
 
 @app.route("/api/signup", methods=["POST"])
 def api_signup():
