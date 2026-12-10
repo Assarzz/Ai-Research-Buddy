@@ -50,7 +50,7 @@
             <input
                 type="text"
                 name="firstname"
-                placeholder="firstname"
+                placeholder="First name"
                 bind:value={firstName}
                 required
             />
@@ -58,7 +58,7 @@
             <input
                 type="text"
                 name="lastname"
-                placeholder="lastname"
+                placeholder="Last name"
                 bind:value={lastName}
                 required
             />
@@ -79,7 +79,7 @@
             <input
                 type="text"
                 name="username"
-                placeholder="username"
+                placeholder="Username"
                 bind:value={username}
                 autocomplete="username"
                 required
