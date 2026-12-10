@@ -92,6 +92,8 @@ def api_signup():
 
     # Account details for creating account
     username = data.get("username", "")
+    first_name = data.get("first_name", "")
+    last_name = data.get("last_name", "")
     password = data.get("password", "")
     email = data.get("email", "")
 
@@ -105,7 +107,7 @@ def api_signup():
             "password_errors": password_errors
         }), 400
 
-    if not db.db.add_user(username, email, password):
+    if not db.db.add_user(username, first_name, last_name, email, password):
         return jsonify({
             "success": False
         }), 409
