@@ -2,6 +2,8 @@
 <script>
     let username = $state('');
     let password = $state('');
+    let firstName = $state('');
+    let lastName = $state('');
     let email = $state('');
     let emailError = $state('');
     let passwordErrors = $state([]);
@@ -45,6 +47,22 @@
 <div class="center">
     <div class="move-good">
         <form onsubmit={login}>
+            <input
+                type="text"
+                name="firstname"
+                placeholder="firstname"
+                bind:value={firstName}
+                required
+            />
+
+            <input
+                type="text"
+                name="lastname"
+                placeholder="lastname"
+                bind:value={lastName}
+                required
+            />
+            
             <input
                 type="email"
                 name="email"
