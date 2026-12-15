@@ -224,6 +224,10 @@
 			{#if user}
 				<p class="subtitle">Hello: {user}</p>
 			{/if}
+			<a href="/#/news">
+				<button type="button">News Page</button>
+			</a>
+
 		</header>
 
 		<section class="files_section">

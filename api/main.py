@@ -254,3 +254,17 @@ def api_grade_paper():
             for result in evaluate(doc, criteria, pages_to_exclude):
                 yield json.dumps(result) + "\n"
     return Response(generate(), mimetype="application/x-ndjson")
+
+
+
+from ai.pdf_summarize import summarize
+@app.route("/api/get_summary", methods=["POST"])
+def api_get_summary():
+    if (session.get("user") is None):
+        return "Not logged in", 403
+    if session.get("user") is None:
+        return {"error": "not logged in"}
+
+    scientific_field = request.form.get("scientific_field")
+    print("here")
+    return jsonify(summarize(scientific_field, 5))
