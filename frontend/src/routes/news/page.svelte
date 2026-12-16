@@ -37,7 +37,11 @@
 <h1>News</h1>
 
 <a href="/">
-    <button type="button">Main Page</button>
+    <button class="title_button" type="button">
+        <p>Main Page</p>
+        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>news</title><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h11l5 5v11q0 .825-.587 1.413T19 21zm2-4h10v-2H7zm0-4h10v-2H7zm8-4h4l-4-4zM7 9h5V7H7z"/></svg>
+    </button>
+    
 </a>
 
 
@@ -85,3 +89,20 @@
         <section>{paper_summary["summary"]}</section>
     {/each}
 {/if}
+
+
+
+<style>
+
+    .title_button{
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		border-radius: 6px;
+		border: 2px solid var(--border);
+		background-color: var(--bg-inner);
+		color: var(--text);
+		cursor: pointer;
+		font-size: 0.9rem;
+	}
+</style>

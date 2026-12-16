@@ -225,8 +225,16 @@
 				<p class="subtitle">Hello: {user}</p>
 			{/if}
 			<a href="/#/news">
-				<button type="button">News Page</button>
+				<button class="title_button" type="button">
+					<p>News Page</p>
+					<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>news</title><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h11l5 5v11q0 .825-.587 1.413T19 21zm2-4h10v-2H7zm0-4h10v-2H7zm8-4h4l-4-4zM7 9h5V7H7z"/></svg>
+				</button>
+				
 			</a>
+				<button class="logout_button title_button" onclick={logout}>
+				<p>Log Out</p>
+				<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>logout</title><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2zm11-4l-1.375-1.45l2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5z"/></svg>
+			</button>
 
 		</header>
 
@@ -311,9 +319,7 @@
 		{/if}
 
 
-	<button class="logout_button" onclick={logout}>
-		Log Out
-	</button>
+
 
 
 		<PdfViewer
@@ -324,12 +330,24 @@
 </div>
 
 <style>
-	.logout_button{
+	/* .logout_button{
 		background-color:#3b82f6;
 		padding: 5px 10px;
 	}
 	.logout_button:hover{
 		background-color:#60a5fa;
+	} */
+
+	.title_button{
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		border-radius: 6px;
+		border: 2px solid var(--border);
+		background-color: var(--bg-inner);
+		color: var(--text);
+		cursor: pointer;
+		font-size: 0.9rem;
 	}
 	
 	.outer {
