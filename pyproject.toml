@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "bcrypt>=5.1.0",
     "flask",
     "ollama>=0.6.2",
     "pymupdf>=1.28.2",

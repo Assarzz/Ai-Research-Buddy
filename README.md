@@ -1,13 +1,6 @@
-# Ai Research Buddy
-## OUTDATED DONT USE AUTOMATIC SETUP
-
-To run Flask-website: Simply run the 'SetupAndRun' file! It should install everything
-required to run the website, and then start the website and open it in your browser!
-
-You can use it to also run & open the website after you have installed everything too.
-
 
 ## Manual setup
+
 
 To install python dependencies, run `pip install .` (you can also run it using python virtual environments to avoid global package download, to do that run `python -m venv NAME_OF_VIRTUAL_ENVIORNMENT`, and then run `./NAME_OF_VIRTUAL_ENVIORNMENT/Scripts/activate` on windows and `./NAME_OF_VIRTUAL_ENVIORNMENT/bin/activate` on linux or mac (if you are on a BSD based os the linux version should work))
 
@@ -20,3 +13,17 @@ To run the project, you need to run the svelte frontend on any port, and then ru
 ## To run the flask api
 1. Cd into the root directory
 2. run `python -m flask --app api.main run --port PORT`, but replace PORT with the desired port to run the api on (with default frontend configs requires port 5000).
+
+
+
+# Complete Command line commands on linux
+- Install ollama
+- run `ollama pull qwen3-vl:2b-instruct-q8_0`
+- run `pip install .` in project root
+- run `python -m flask --app api.main run --port 5000`
+- Install npm
+- open new terminal
+- run `cd frontend`
+- run `npm install`
+- run `npm run dev`
+
