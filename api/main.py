@@ -258,6 +258,14 @@ def api_grade_paper():
 
 
 from ai.pdf_summarize import summarize
+from api.arxiv import get_valid_fields
+
+
+@app.route("/api/arxiv_fields")
+def api_arxiv_fields():
+    return jsonify(get_valid_fields())
+
+
 @app.route("/api/get_summary", methods=["POST"])
 def api_get_summary():
     if (session.get("user") is None):

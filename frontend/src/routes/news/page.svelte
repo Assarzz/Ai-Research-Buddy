@@ -16,14 +16,20 @@
             window.location.href = "/#/login";
             return;
         }
+
+        const fieldsResp = await fetch("/api/arxiv_fields");
+        if (fieldsResp.ok) {
+            fields = await fieldsResp.json();
+            if (fields.length > 0) {
+                selectedScientificField = fields[0][0];
+            }
+        }
     })
 
     let selectedScientificField: string = $state("")
 
     // field and then readable name of field
-    let fields = [
-        ["cs.AI", "Artificial Intelligence"],
-        ["astr-ph.CO", "Cosmology and Nongalactic Astrophysics"]]
+    let fields: [string, string][] = $state([])
     let responses = $state(["bich"])
 
 
