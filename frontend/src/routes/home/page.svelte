@@ -217,13 +217,15 @@
 </script>
 
 <div class="outer">
+				<button class="logout_button title_button" onclick={logout}>
+				<p>Log Out</p>
+				<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>logout</title><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2zm11-4l-1.375-1.45l2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5z"/></svg>
+			</button>
 
 	<aside class="sidebar">
 		<header class="sidebar_header">
-			<h1 class="title">AI research buddy</h1>
-			{#if user}
-				<p class="subtitle">Hello: {user}</p>
-			{/if}
+				<div class="header_top">
+						<h1 class="title">AI research buddy</h1>
 			<a href="/#/news">
 				<button class="title_button" type="button">
 					<p>News Page</p>
@@ -231,10 +233,12 @@
 				</button>
 				
 			</a>
-				<button class="logout_button title_button" onclick={logout}>
-				<p>Log Out</p>
-				<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>logout</title><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2zm11-4l-1.375-1.45l2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5z"/></svg>
-			</button>
+
+			</div>
+			{#if user}
+				<p class="subtitle">Hello: {user}</p>
+			{/if}
+
 
 		</header>
 
@@ -330,13 +334,14 @@
 </div>
 
 <style>
-	/* .logout_button{
-		background-color:#3b82f6;
-		padding: 5px 10px;
+	.logout_button{
+		position: fixed;
+		top: 5px;
+		right: 5px;
 	}
 	.logout_button:hover{
-		background-color:#60a5fa;
-	} */
+		color:#FF0000;
+	} 
 
 	.title_button{
 		display: inline-flex;
@@ -525,4 +530,34 @@
 	:global(.wrong) {
 		color: var(--error);
 	}
+
+.header_top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.nav_link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+
+    text-decoration: none;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.nav_link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
 </style>

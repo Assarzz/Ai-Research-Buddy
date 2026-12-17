@@ -154,7 +154,7 @@
 
 
 <button onclick={() => showPopup = true}>
-    Create Custom Criteria
+    Pre-saved criteria
 </button>
 
 
@@ -179,6 +179,30 @@
 			{text}
 			</button>
 		{/each}
+		{#if empiricalCriterion.length != 0}
+		<button
+			type="button"
+			onclick={async () => {
+				const targetFile = pdfFile;
+
+				for (const text of empiricalCriterion) {
+					// Avoid duplicates
+					if (targetFile.criteria.some(c => c.text === text)) {
+						continue;
+					}
+
+					const id = await addCriterion(targetFile.id, text);
+
+					if (id !== -1) {
+						targetFile.criteria.push(newCriterion(text, id));
+					}
+				}
+			}}
+		>
+			Add All Empirical Standards
+		</button>
+
+		{/if}
 
     </div>
 {/if}
@@ -456,4 +480,65 @@
 		border-color: #3b82f6;
 		font-weight: 600;
 	}
+
+		/* Create Custom Criteria button */
+.criteria_panel > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background-color: var(--bg-inner);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.criteria_panel > button:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: #3b82f6;
+}
+
+/* Popup */
+.popup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background-color: var(--bg-inner);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.popup h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+}
+
+/* Empirical standard buttons */
+.popup button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    background-color: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: left;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.popup button:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: #3b82f6;
+}
+
 </style>

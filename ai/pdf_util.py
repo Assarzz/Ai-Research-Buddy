@@ -108,5 +108,6 @@ def pdf_paper_task(
     try:
         result = json.loads(response.message.content)
     except json.JSONDecodeError:  # only if the answer was cut off at num_predict
+        print(response.message.content)
         raise
     return result

@@ -62,7 +62,17 @@ def summarize(
         keep_alive="15m",
         options={"num_ctx": num_ctx, "temperature": 0.5},
     )
-    return json.loads(response.message.content)
+    result = json.loads(response.message.content)
+
+    result["papers"] = [
+        {
+            **paper,
+            "pdf_url": paper["pdf_url"],
+        }
+        for paper in papers
+    ]
+
+    return result
 
 
 if __name__ == "__main__":
